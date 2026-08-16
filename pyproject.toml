@@ -1,0 +1,22 @@
+[project]
+name = "fastapi-auth"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sumer Chandra Rath", email = "sumerrath@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.141.1",
+    "python-dotenv>=1.2.2",
+    "supabase>=2.31.0",
+    "uvicorn[standard]>=0.52.3",
+]
+
+[project.scripts]
+fastapi-auth = "fastapi_auth:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
