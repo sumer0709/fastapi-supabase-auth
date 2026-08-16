@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from fastapi_auth.supabase_client import supabase
+from fastapi_auth.routers import auth
 
 
 app = FastAPI(
@@ -8,6 +8,9 @@ app = FastAPI(
     description="Authentication API using FastAPI and Supabase",
     version="1.0.0",
 )
+
+
+app.include_router(auth.router)
 
 
 @app.get("/")
