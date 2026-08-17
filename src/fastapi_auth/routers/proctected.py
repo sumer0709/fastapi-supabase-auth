@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Header, HTTPException
-
+from fastapi_auth.supabase_client import supabase
 
 router = APIRouter(
     prefix="/protected",
@@ -24,12 +24,25 @@ def profile(authorization: str | None = Header(default=None)):
 
     token = authorization.removeprefix("Bearer ").strip()
 
-    if not token:
+    try:
+        response = supabase.auth.get_user(token)
+
+        if not response.user:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid or expired token",
+            )
+
+        return {
+            "id": response.user.id,
+            "email": response.user.email,
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
         raise HTTPException(
             status_code=401,
-            detail="Access token required",
+            detail="Invalid or expired token",
         )
-
-    return {
-        "message": "Token received",
-    }
