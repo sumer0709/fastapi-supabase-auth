@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Header, HTTPException
-from fastapi_auth.supabase_client import supabase
+from fastapi import APIRouter, Depends
+
+from fastapi_auth.dependencies import get_current_user
+
 
 router = APIRouter(
     prefix="/protected",
@@ -8,41 +10,18 @@ router = APIRouter(
 
 
 @router.get("/profile")
-def profile(authorization: str | None = Header(default=None)):
+def profile(user=Depends(get_current_user)):
 
-    if not authorization:
-        raise HTTPException(
-            status_code=401,
-            detail="Access token required",
-        )
+    return {
+        "id": user.id,
+        "email": user.email,
+        "created_at": user.created_at,
+    }
 
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=401,
-            detail="Access token required",
-        )
+@router.get("/dashboard")
+def dashboard(user=Depends(get_current_user)):
 
-    token = authorization.removeprefix("Bearer ").strip()
-
-    try:
-        response = supabase.auth.get_user(token)
-
-        if not response.user:
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid or expired token",
-            )
-
-        return {
-            "id": response.user.id,
-            "email": response.user.email,
-        }
-
-    except HTTPException:
-        raise
-
-    except Exception:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token",
-        )
+    return {
+        "message": "Welcome to your dashboard",
+        "user_id": user.id,
+    }

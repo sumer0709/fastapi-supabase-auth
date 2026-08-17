@@ -1,6 +1,7 @@
-from fastapi import APIRouter ,HTTPException
+from fastapi import APIRouter ,HTTPException,Depends,Response
 from fastapi_auth.schemas import AuthRequest
 from fastapi_auth.supabase_client import supabase
+from fastapi_auth.dependencies import get_current_user
 
 router=APIRouter(
     prefix="/auth",
@@ -62,3 +63,11 @@ def login(data: AuthRequest):
             status_code=401,
             detail="Invalid login credentials"
         )
+
+@router.post("/logout", status_code=204)
+def logout(
+    user=Depends(get_current_user),
+):
+    supabase.auth.sign_out()
+
+    return Response(status_code=204)    
