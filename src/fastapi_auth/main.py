@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from fastapi_auth.routers import auth
+from fastapi_auth.routers import auth,proctected
 
 
 app = FastAPI(
@@ -11,6 +11,7 @@ app = FastAPI(
 
 
 app.include_router(auth.router)
+app.include_router(proctected.router)
 
 
 @app.get("/")
@@ -25,4 +26,10 @@ def health():
     return {
         "status": "ok",
         "supabase": "configured",
+    }
+
+@app.get("/public/info")
+def public_info():
+    return {
+        "message": "Welcome stranger! This info is public."
     }
